@@ -18,13 +18,13 @@ public class HigherMountainsConfig {
 	public int minRangeGapBlocks = 6000;
 
 	/** Maksymalna dlugosc pasma (bloki). */
-	public int maxRangeLengthBlocks = 5000;
+	public int maxRangeLengthBlocks = 2500;
 
 	/** Typowa szerokosc pasma (bloki). */
-	public int typicalRangeWidthBlocks = 2000;
+	public int typicalRangeWidthBlocks = 1000;
 
 	/** Maksymalna szerokosc pasma (bloki). */
-	public int maxRangeWidthBlocks = 3000;
+	public int maxRangeWidthBlocks = 1500;
 
 	// ---------- Wysokosci szczytow ----------
 
