@@ -1,0 +1,48 @@
+name: Dump vanilla data
+
+# Jednorazowe narzedzie: generuje oryginalne pliki worldgen Minecrafta 26.3
+# i zapisuje je na galezi "vanilla-data" (do podgladu, nie wchodzi do moda).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Zainstaluj Jave 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Pobierz serwer Minecraft 26.3 i wygeneruj dane
+        run: |
+          set -e
+          MANIFEST=$(curl -sSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
+          VURL=$(echo "$MANIFEST" | jq -r '.versions[] | select(.id=="26.3") | .url')
+          echo "Version URL: $VURL"
+          SURL=$(curl -sSL "$VURL" | jq -r '.downloads.server.url')
+          echo "Server URL: $SURL"
+          mkdir -p work && cd work
+          curl -sSL -o server.jar "$SURL"
+          java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --server --reports --output out \
+            || java -cp server.jar net.minecraft.data.Main --server --reports --output out
+          # Usun bardzo duze pliki, ktore nie sa potrzebne
+          find out -type f -size +4M -print -delete
+          du -sh out
+          ls out
+
+      - name: Opublikuj na galezi vanilla-data
+        run: |
+          cd work/out
+          git init -q -b vanilla-data
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Vanilla data for Minecraft 26.3"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push -f origin vanilla-data
