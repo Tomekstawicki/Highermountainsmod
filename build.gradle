@@ -1,6 +1,6 @@
 plugins {
 	// Minecraft 26.1+ jest nieobfuskowany, wiec uzywamy pluginu bez remapowania.
-	id 'net.fabricmc.fabric-loom' version "${project.loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
 }
 
