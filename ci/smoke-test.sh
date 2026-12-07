@@ -69,6 +69,12 @@ if grep -qE "Exception in server tick loop|Failed to load|Encountered an unexpec
   echo "BLAD: w logu wykryto krytyczny blad."
   STATUS=1
 fi
+if grep -q "Higher Mountains zaladowany" "$LOG"; then
+  echo "OK: mod zglosil sie w logu serwera."
+else
+  echo "BLAD: w logu serwera nie ma wpisu o zaladowaniu moda."
+  STATUS=1
+fi
 if ! grep -q "Changed the block at 0, 1000, 0" "$RESULT"; then
   echo "BLAD: nie udalo sie postawic bloku na Y=1000 (limit wysokosci nie dziala)."
   STATUS=1

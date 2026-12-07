@@ -4,8 +4,16 @@ Mod do Minecraft Java 26.3 (Fabric), który ma dodać cztery nowe biomy górskie
 (niskie, średnie, wysokie i najwyższe) tworzące rzadkie, rozległe pasma.
 Poza tymi biomami świat ma pozostać taki jak w Vanilla.
 
-**Stan projektu: Etap 2 z 7 (szkielet). Mod się ładuje i wczytuje konfigurację,
-ale jeszcze nie zmienia generowania świata.**
+**Stan projektu: Etap 3 z 7 (wysokość świata i biomy).**
+
+- Overworld ma teraz zakres wysokości od Y=-64 do Y=1023.
+- Cztery biomy są zarejestrowane: `highermountains:low_mountains`, `medium_mountains`,
+  `high_mountains`, `highest_mountains`.
+- **Biomy nie pojawiają się jeszcze w naturalnie generowanym świecie** i teren nadal jest taki
+  jak w Vanilla. Rozmieszczanie pasm i kształt gór to Etap 4.
+- Możesz zobaczyć biomy komendą, np.
+  `/fillbiome ~ ~ ~ ~10 ~10 ~10 highermountains:highest_mountains`.
+- **Ten etap testuj tylko na NOWYM świecie.** Zmiana wysokości w starym świecie jest ryzykowna.
 
 ## Wymagania
 
