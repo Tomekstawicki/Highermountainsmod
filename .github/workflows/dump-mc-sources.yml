@@ -1,0 +1,60 @@
+name: Dump Minecraft sources
+
+# Jednorazowe narzedzie: generuje czytelne zrodla Minecrafta (Loom genSources)
+# i zapisuje wybrane pakiety (worldgen) na galezi "mc-sources" do podgladu. Nie wchodzi do moda.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Zainstaluj Jave 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Wygeneruj zrodla
+        run: |
+          chmod +x ./gradlew
+          ./gradlew genSources --stacktrace
+
+      - name: Wybierz pakiety i opublikuj na galezi mc-sources
+        run: |
+          JAR=$(find . ~/.gradle -name "*sources.jar" -path "*minecraft*" -not -path "*/fabric-api/*" 2>/dev/null | head -n 5)
+          echo "Znalezione: $JAR"
+          JAR=$(echo "$JAR" | head -n 1)
+          test -n "$JAR"
+          mkdir -p out src-full
+          unzip -q "$JAR" -d src-full
+          for p in \
+            net/minecraft/world/level/levelgen \
+            net/minecraft/world/level/biome \
+            net/minecraft/core/registries \
+            net/minecraft/util/KeyDispatchDataCodec.java \
+            net/minecraft/world/level/dimension \
+            net/minecraft/server/commands/FillBiomeCommand.java \
+            net/minecraft/commands/Commands.java \
+            net/minecraft/commands/CommandSourceStack.java \
+            net/minecraft/world/level/chunk/ChunkGenerator.java \
+            net/minecraft/world/level/NoiseColumn.java ; do
+            if [ -e "src-full/$p" ]; then mkdir -p "out/$(dirname $p)"; cp -r "src-full/$p" "out/$(dirname $p)/"; else echo "brak: $p"; fi
+          done
+          du -sh out
+          cd out
+          git init -q -b mc-sources
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Selected Minecraft sources (decompiled)"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push -f origin mc-sources
