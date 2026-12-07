@@ -21,6 +21,15 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+loom {
+	runs {
+		server {
+			// Osobny folder swiata testowego (uzywany przez ci/smoke-test.sh).
+			runDir "run-server"
+		}
+	}
+}
+
 processResources {
 	inputs.property "version", project.version
 

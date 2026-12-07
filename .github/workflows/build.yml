@@ -35,3 +35,33 @@ jobs:
             build/libs/*.jar
             !build/libs/*-sources.jar
           if-no-files-found: error
+
+  smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz kod
+        uses: actions/checkout@v4
+
+      - name: Zainstaluj Jave 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Przygotuj Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Test dymny (prawdziwy serwer Minecraft z modem)
+        run: bash ci/smoke-test.sh
+        timeout-minutes: 20
+
+      - name: Zapisz logi testu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-logs
+          path: |
+            run-server/smoke.log
+            run-server/rcon-results.txt
+          if-no-files-found: ignore
