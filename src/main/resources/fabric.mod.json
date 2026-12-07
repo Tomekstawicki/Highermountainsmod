@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "highermountains",
+	"version": "${version}",
+	"name": "Higher Mountains",
+	"description": "Dodaje cztery nowe biomy gorskie (niskie, srednie, wysokie, najwyzsze) tworzace rzadkie, rozlegle pasma. Reszta swiata ma pozostac jak w Vanilla.",
+	"authors": [
+		"Tomekstawicki"
+	],
+	"contact": {
+		"homepage": "https://github.com/Tomekstawicki/Highermountainsmod",
+		"sources": "https://github.com/Tomekstawicki/Highermountainsmod"
+	},
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.tomekstawicki.highermountains.HigherMountainsMod"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
