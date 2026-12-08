@@ -46,7 +46,16 @@ jobs:
             net/minecraft/commands/Commands.java \
             net/minecraft/commands/CommandSourceStack.java \
             net/minecraft/world/level/chunk/ChunkGenerator.java \
-            net/minecraft/world/level/NoiseColumn.java ; do
+            net/minecraft/world/level/NoiseColumn.java \
+            net/minecraft/world/item/component \
+            net/minecraft/world/item/CompassItem.java \
+            net/minecraft/world/item/ItemStack.java \
+            net/minecraft/world/InteractionResult.java \
+            net/minecraft/core/component/DataComponents.java \
+            net/minecraft/core/GlobalPos.java \
+            net/minecraft/nbt/CompoundTag.java \
+            net/minecraft/server/level/ServerChunkCache.java \
+            net/minecraft/server/level/ServerPlayer.java ; do
             if [ -e "src-full/$p" ]; then mkdir -p "out/$(dirname $p)"; cp -r "src-full/$p" "out/$(dirname $p)/"; else echo "brak: $p"; fi
           done
           du -sh out
