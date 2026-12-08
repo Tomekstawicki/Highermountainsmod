@@ -15,6 +15,8 @@ VANILLA_TOP_ABS=319  # najwyzszy blok generowania w Vanilla (min_y -64 + 384 - 1
 # 1) dimension type: tylko height; logical_height zostaje 384 (zachowanie Vanilla: portale, chorus)
 d=load('dimension_type/overworld.json'); assert d['height']==384 and d['min_y']==-64
 d['height']=NEW_HEIGHT
+# chmury wyzej (na prosbe uzytkownika), zeby nie znikaly w najwyzszych gorach (Vanilla: 192.33)
+d['attributes']['minecraft:visual/cloud_height']=500.0
 save('minecraft/dimension_type/overworld.json',d)
 
 # 2) noise settings overworld: tylko noise.height (reszta bez zmian)
