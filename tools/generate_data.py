@@ -98,7 +98,7 @@ save(f'{HM}/worldgen/density_function/final_density.json',fd2)
 
 # 5b) powierzchnia gor: skala (i sniezne bloki) powyzej granicy roslinnosci; ponizej - zwykla powierzchnia Vanilla
 VEG={'low_mountains':190,'medium_mountains':390,'high_mountains':590,'highest_mountains':740}
-BLOCK=lambda n:{'type':'minecraft:block','result_state':{'Name':n}}
+BLOCK=lambda n:{'type':'minecraft:block','result_state':n}
 def above_line(name,y):
     # "powyzej linii" z losowo postrzepionym pasmem +-24 bloki (nieregularna granica lasu/skaly)
     return {'type':'minecraft:not','invert':{'type':'minecraft:vertical_gradient','random_name':f'{HM}:{name}_line',

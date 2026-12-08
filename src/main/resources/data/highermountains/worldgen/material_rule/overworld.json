@@ -38,9 +38,7 @@
                 "sequence": [
                   {
                     "type": "minecraft:block",
-                    "result_state": {
-                      "Name": "minecraft:stone"
-                    }
+                    "result_state": "minecraft:stone"
                   }
                 ]
               }
@@ -72,9 +70,7 @@
                 "sequence": [
                   {
                     "type": "minecraft:block",
-                    "result_state": {
-                      "Name": "minecraft:stone"
-                    }
+                    "result_state": "minecraft:stone"
                   }
                 ]
               }
@@ -117,17 +113,13 @@
                       },
                       "then_run": {
                         "type": "minecraft:block",
-                        "result_state": {
-                          "Name": "minecraft:snow_block"
-                        }
+                        "result_state": "minecraft:snow_block"
                       }
                     }
                   },
                   {
                     "type": "minecraft:block",
-                    "result_state": {
-                      "Name": "minecraft:stone"
-                    }
+                    "result_state": "minecraft:stone"
                   }
                 ]
               }
@@ -170,17 +162,13 @@
                       },
                       "then_run": {
                         "type": "minecraft:block",
-                        "result_state": {
-                          "Name": "minecraft:snow_block"
-                        }
+                        "result_state": "minecraft:snow_block"
                       }
                     }
                   },
                   {
                     "type": "minecraft:block",
-                    "result_state": {
-                      "Name": "minecraft:stone"
-                    }
+                    "result_state": "minecraft:stone"
                   }
                 ]
               }
