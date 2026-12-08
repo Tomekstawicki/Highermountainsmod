@@ -260,7 +260,11 @@ public final class RangeLayout {
 		// Rozciagniecie na pelny zakres 0-1 (wartosci dobrane z pomiaru rozkladu szumu: p5 ~ 0.1, p95 ~ 0.75).
 		double relief = Noise2D.clamp((0.65 * coarse + 0.20 * cross + 0.15 * broad - RELIEF_FLOOR) / RELIEF_SPAN, 0.0, 1.0);
 		// Tylko tuz przy srodku pasma rzezba jest "podciagana" do maksimum: tam lezy glowny szczyt.
-		double summit = smooth((t - 0.70) / 0.25);
+		// Potega > 1 poglebia doliny i zostawia wysoko tylko najlepsze grzbiety (mniej "plaskowyzu").
+		relief = Math.pow(relief, 1.6);
+		// Glowny szczyt: wzmocnienie tylko w waskim rdzeniu wokol srodka pasma (elipsa), nie na calym masywie.
+		double eNorm = Math.sqrt((ua / r.semiLong) * (ua / r.semiLong) + (va / r.semiShort) * (va / r.semiShort));
+		double summit = smooth((0.26 - eNorm) / 0.26);
 		relief += (1.0 - relief) * summit;
 
 		double shape = g * ((1.0 - contrast) + contrast * relief);

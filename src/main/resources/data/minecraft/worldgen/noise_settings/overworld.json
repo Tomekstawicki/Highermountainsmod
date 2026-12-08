@@ -103,7 +103,7 @@
   "default_fluid": "minecraft:water",
   "disable_mob_generation": false,
   "legacy_random_source": false,
-  "material_rule": "minecraft:overworld",
+  "material_rule": "highermountains:overworld",
   "noise": {
     "height": 1088,
     "min_y": -64

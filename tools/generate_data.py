@@ -23,6 +23,7 @@ d['noise']['height']=NEW_HEIGHT
 # Gory: wlasna funkcja gestosci terenu oraz "ridges" niosace znacznik biomu pasma.
 d['noise_router']['final_density']='highermountains:final_density'
 d['noise_router']['ridges']='highermountains:ridges'
+d['material_rule']='highermountains:overworld'
 save('minecraft/worldgen/noise_settings/overworld.json',d)
 
 # 3) placed features zakotwiczone w gorze swiata (below_top): zamiana na stale absolutne == Vanilla
@@ -94,6 +95,29 @@ fd2['left']['left']['input']['input']={
   'type':'minecraft:range_choice','input':f'{HM}:range_lift','min_inclusive':-1000000.0,'max_exclusive':1.0e-6,
   'when_in_range':inner,'when_out_of_range':m_inner}
 save(f'{HM}/worldgen/density_function/final_density.json',fd2)
+
+# 5b) powierzchnia gor: skala (i sniezne bloki) powyzej granicy roslinnosci; ponizej - zwykla powierzchnia Vanilla
+VEG={'low_mountains':190,'medium_mountains':390,'high_mountains':590,'highest_mountains':740}
+BLOCK=lambda n:{'type':'minecraft:block','result_state':{'Name':n}}
+def above_line(name,y):
+    # "powyzej linii" z losowo postrzepionym pasmem +-24 bloki (nieregularna granica lasu/skaly)
+    return {'type':'minecraft:not','invert':{'type':'minecraft:vertical_gradient','random_name':f'{HM}:{name}_line',
+        'true_at_and_below':{'absolute':y-24},'false_at_and_above':{'absolute':y+24}}}
+def cond(c,then): return {'type':'minecraft:condition','if_true':c,'then_run':then}
+rules=[]
+for name,y in VEG.items():
+    inner=[]
+    if name in ('high_mountains','highest_mountains'):
+        inner.append(cond('minecraft:on_floor',cond({'type':'minecraft:noise_threshold','noise':'minecraft:surface','min_threshold':-0.15,'max_threshold':1.0e9},BLOCK('minecraft:snow_block'))))
+    inner.append(BLOCK('minecraft:stone'))
+    rules.append(cond({'type':'minecraft:biome','biome_is':f'{HM}:{name}'},cond(above_line(name,y),{'type':'minecraft:sequence','sequence':inner})))
+mr=load('worldgen/material_rule/overworld.json')
+done=False
+for i,e in enumerate(mr['sequence']):
+    if isinstance(e,dict) and e.get('then_run')=='minecraft:overworld/surface':
+        e['then_run']={'type':'minecraft:sequence','sequence':rules+['minecraft:overworld/surface']}; done=True
+assert done
+save(f'{HM}/worldgen/material_rule/overworld.json',mr)
 
 # 6) preset swiata 'normal': zrodlo biomow z nakladka gor
 wp=load('worldgen/world_preset/normal.json')
