@@ -52,8 +52,25 @@ RESULT="$RUN_DIR/rcon-results.txt"
     run "execute in minecraft:overworld run fillbiome 0 64 0 8 64 8 highermountains:$b"
   done
   run "execute in minecraft:overworld run locate biome minecraft:plains"
-  run "stop"
+  run "execute in minecraft:overworld run highermountains locate highest"
+  run "execute in minecraft:overworld run highermountains locate low"
 } > "$RESULT" 2>&1
+
+# Sprawdzenie szczytu najwyzszych gor: generujemy chunk na szczycie i mierzymy teren.
+PEAK_LINE=$(grep -m1 "LOCATE type=highest_mountains" "$RESULT" || true)
+if [ -n "$PEAK_LINE" ]; then
+  PX=$(echo "$PEAK_LINE" | sed -E 's/.*peak=(-?[0-9]+),(-?[0-9]+).*/\1/')
+  PZ=$(echo "$PEAK_LINE" | sed -E 's/.*peak=(-?[0-9]+),(-?[0-9]+).*/\2/')
+  {
+    run "forceload add $PX $PZ"
+    sleep 15
+    run "execute in minecraft:overworld run highermountains probe $PX $PZ"
+    run "execute in minecraft:overworld run highermountains probe 0 0"
+    run "stop"
+  } >> "$RESULT" 2>&1
+else
+  run "stop" >> "$RESULT" 2>&1
+fi
 
 echo "=== Wyniki komend RCON ==="
 cat "$RESULT"
@@ -81,6 +98,18 @@ if ! grep -q "Changed the block at 0, 1000, 0" "$RESULT"; then
 fi
 if grep -qiE "unknown biome|Unknown or incomplete" "$RESULT"; then
   echo "BLAD: ktorys z nowych biomow nie jest zarejestrowany."
+  STATUS=1
+fi
+if grep -q "LOCATE type=highest_mountains" "$RESULT"; then
+  echo "OK: znaleziono pasmo najwyzszych gor."
+  PROBE_Y=$(grep -m1 "PROBE x=$PX " "$RESULT" | sed -E 's/.*surfaceY=(-?[0-9]+).*/\1/')
+  echo "Wysokosc terenu na szczycie: ${PROBE_Y:-brak}"
+  if [ -z "$PROBE_Y" ] || [ "$PROBE_Y" -lt 600 ]; then
+    echo "OSTRZEZENIE: teren na szczycie nizszy niz oczekiwane ~650+ (do dostrojenia)."
+  fi
+  grep "PROBE x=$PX " "$RESULT" | grep -q "highest_mountains" || echo "OSTRZEZENIE: biom na szczycie nie jest highest_mountains."
+else
+  echo "BLAD: komenda locate nie znalazla pasma najwyzszych gor."
   STATUS=1
 fi
 exit $STATUS
