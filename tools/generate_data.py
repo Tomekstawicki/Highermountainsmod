@@ -97,7 +97,7 @@ fd2['left']['left']['input']['input']={
 save(f'{HM}/worldgen/density_function/final_density.json',fd2)
 
 # 5b) powierzchnia gor: skala (i sniezne bloki) powyzej granicy roslinnosci; ponizej - zwykla powierzchnia Vanilla
-VEG={'low_mountains':190,'medium_mountains':390,'high_mountains':590,'highest_mountains':740}
+VEG={'low_mountains':190,'medium_mountains':390,'high_mountains':590,'highest_mountains':300}
 BLOCK=lambda n:{'type':'minecraft:block','result_state':n}
 def above_line(name,y):
     # "powyzej linii" z losowo postrzepionym pasmem +-24 bloki (nieregularna granica lasu/skaly)
@@ -107,7 +107,10 @@ def cond(c,then): return {'type':'minecraft:condition','if_true':c,'then_run':th
 rules=[]
 for name,y in VEG.items():
     inner=[]
-    if name in ('high_mountains','highest_mountains'):
+    if name=='highest_mountains':
+        # najwyzsze gory: cala wierzchnia warstwa to sniegowe bloki (od ok. Y300), pod spodem kamien
+        inner.append(cond('minecraft:on_floor',BLOCK('minecraft:snow_block')))
+    elif name=='high_mountains':
         inner.append(cond('minecraft:on_floor',cond({'type':'minecraft:noise_threshold','noise':'minecraft:surface','min_threshold':-0.15,'max_threshold':1.0e9},BLOCK('minecraft:snow_block'))))
     inner.append(BLOCK('minecraft:stone'))
     rules.append(cond({'type':'minecraft:biome','biome_is':f'{HM}:{name}'},cond(above_line(name,y),{'type':'minecraft:sequence','sequence':inner})))
