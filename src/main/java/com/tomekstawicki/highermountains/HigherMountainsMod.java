@@ -31,6 +31,7 @@ public class HigherMountainsMod implements ModInitializer {
 		config = ConfigManager.load(LOGGER);
 		ModWorldgen.register();
 		RangeCommands.register();
+		com.tomekstawicki.highermountains.command.LocatorCompass.register();
 		LOGGER.info("Higher Mountains zaladowany.");
 	}
 }
