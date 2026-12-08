@@ -1,7 +1,9 @@
 package com.tomekstawicki.highermountains;
 
+import com.tomekstawicki.highermountains.command.RangeCommands;
 import com.tomekstawicki.highermountains.config.ConfigManager;
 import com.tomekstawicki.highermountains.config.HigherMountainsConfig;
+import com.tomekstawicki.highermountains.worldgen.ModWorldgen;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +29,8 @@ public class HigherMountainsMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		config = ConfigManager.load(LOGGER);
-		LOGGER.info("Higher Mountains zaladowany (szkielet, Etap 2).");
+		ModWorldgen.register();
+		RangeCommands.register();
+		LOGGER.info("Higher Mountains zaladowany.");
 	}
 }
