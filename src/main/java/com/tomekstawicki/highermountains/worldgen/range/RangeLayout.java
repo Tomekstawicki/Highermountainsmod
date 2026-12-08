@@ -219,9 +219,9 @@ public final class RangeLayout {
 		double highestFoot = Math.max(60, 300 - RangeSettings.BASE_SURFACE_Y); // podnoze siega ok. Y=300
 		return switch (type) {
 			case LOW -> new Profile(0.40, 0.45, 0.22, 40, 0.75, 0.00);
-			case MEDIUM -> new Profile(0.65, typicalWidthFrac, 0.30, 85, 0.85, 0.05);
-			case HIGH -> new Profile(0.85, 0.85, 0.36, 140, 0.92, 0.12);
-			case HIGHEST -> new Profile(1.00, 1.00, 0.45, highestFoot, 0.95, 0.15);
+			case MEDIUM -> new Profile(0.65, typicalWidthFrac, 0.30, 85, 0.85, 0.10);
+			case HIGH -> new Profile(0.85, 0.85, 0.36, 140, 0.92, 0.20);
+			case HIGHEST -> new Profile(1.00, 1.00, 0.45, highestFoot, 0.95, 0.26);
 		};
 	}
 
@@ -262,17 +262,42 @@ public final class RangeLayout {
 		// Tylko tuz przy srodku pasma rzezba jest "podciagana" do maksimum: tam lezy glowny szczyt.
 		// Potega > 1 poglebia doliny i zostawia wysoko tylko najlepsze grzbiety (mniej "plaskowyzu").
 		relief = Math.pow(relief, 1.6);
-		// Glowny szczyt: wzmocnienie tylko w waskim rdzeniu wokol srodka pasma (elipsa), nie na calym masywie.
-		double eNorm = Math.sqrt((ua / r.semiLong) * (ua / r.semiLong) + (va / r.semiShort) * (va / r.semiShort));
-		double summit = smooth((0.26 - eNorm) / 0.26);
-		relief += (1.0 - relief) * summit;
+		double e = p.spikes; // o jaka czesc wysokosci szczyty wystaja ponad linie grzbietow (0 = brak iglic)
 
-		double shape = g * ((1.0 - contrast) + contrast * relief);
+		double shape = g * ((1.0 - contrast) + contrast * relief) * (1.0 - e);
 
-		// Pojedyncze ostre iglice (tylko w wyzszych rodzajach gor), rosnace ku srodkowi pasma.
-		if (p.spikes > 0) {
-			double sp = Math.max(0.0, spike.ridged(x / 300.0 + r.offX, z / 300.0 + r.offZ, 2) - 0.55) / 0.45;
-			shape += p.spikes * g * g * sp;
+		if (e > 0) {
+			// Ostre, piramidalne szczyty (jak rogi/iglice prawdziwych gor) wyrastajace ponad grzbiety.
+			// Siatka komorek ~380 blokow, w czesci z nich jeden szczyt w losowym punkcie.
+			double best = 0.0;
+			int ci = (int) Math.floor(x / HORN_CELL);
+			int cj = (int) Math.floor(z / HORN_CELL);
+			for (int i = ci - 1; i <= ci + 1; i++) {
+				for (int j = cj - 1; j <= cj + 1; j++) {
+					long h = Mix.hash(seed, i * 31L + 7, j * 17L + 3);
+					if (Mix.unit(h, 11) > 0.55) {
+						continue;
+					}
+					double px = (i + 0.15 + 0.7 * Mix.unit(h, 12)) * HORN_CELL;
+					double pz = (j + 0.15 + 0.7 * Mix.unit(h, 13)) * HORN_CELL;
+					double rad = HORN_RADIUS * (0.7 + 0.6 * Mix.unit(h, 14));
+					double d = Math.hypot(x - px, z - pz);
+					if (d >= rad) {
+						continue;
+					}
+					// wysokosc czubka: wiekszosc blisko dolnej granicy, nieliczne najwyzsze
+					double tip = (1.0 - e) + e * (0.55 + 0.40 * Math.pow(Mix.unit(h, 15), 2.0));
+					best = Math.max(best, tip * (1.0 - d / rad));
+				}
+			}
+			// szczyty rosna tylko w glebi masywu
+			shape = Math.max(shape, best * g);
+		}
+		// Glowny szczyt pasma: zawsze najwyzszy, w srodku (gwarantuje docelowa wysokosc).
+		double ddc = Math.hypot(ua / r.semiLong, va / r.semiShort);
+		double mainRad = 0.45;
+		if (ddc < mainRad) {
+			shape = Math.max(shape, g * Math.pow(1.0 - ddc / mainRad, 1.2));
 		}
 		shape = Noise2D.clamp(shape, 0.0, 1.0);
 
@@ -281,6 +306,8 @@ public final class RangeLayout {
 	}
 
 	/** Normalizacja rzezby tak, aby najwyzsze grzbiety zblizaly sie do 1 (dobrane na podstawie testu). */
+	private static final double HORN_CELL = 420.0;
+	private static final double HORN_RADIUS = 450.0;
 	private static final double RELIEF_FLOOR = 0.14;
 	private static final double RELIEF_SPAN = 0.58;
 
